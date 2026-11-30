@@ -69,7 +69,7 @@ function isActive(href) {
                             {{ player.stats.owned }}/{{ player.stats.total }}
                         </span>
                     </div>
-                    <CoinChip v-if="player" :coins="player.coins" compact />
+                    <CoinChip v-if="player" :coins="player.coins" compact class="!hidden sm:!inline-flex" />
                 </div>
             </div>
         </header>

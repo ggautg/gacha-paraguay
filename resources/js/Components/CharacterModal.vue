@@ -24,11 +24,11 @@ const props = defineProps({
 
 const emit = defineEmits(['close']);
 
-const visible = ref(false);
+const displayed = ref(null);
 const dialog = ref(null);
-const meta = computed(() => (props.character ? rarityMeta(props.character.rarity) : rarityMeta(1)));
+const meta = computed(() => (displayed.value ? rarityMeta(displayed.value.rarity) : rarityMeta(1)));
 const linkLabel = computed(() => {
-    const url = props.character?.wiki_url ?? '';
+    const url = displayed.value?.wiki_url ?? '';
 
     if (!url) {
         return '';
@@ -52,17 +52,26 @@ function close() {
 watch(
     () => props.character,
     (character) => {
-        visible.value = Boolean(character);
+        if (character) {
+            displayed.value = character;
+        }
     },
+    { immediate: true },
 );
+
+function onAfterLeave() {
+    if (!props.character) {
+        displayed.value = null;
+    }
+}
 
 useDismissableOverlay({ active: () => Boolean(props.character), onEscape: close, container: dialog });
 </script>
 
 <template>
     <Teleport to="body">
-        <Transition name="modal">
-            <div v-if="visible && character" ref="dialog" tabindex="-1" class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" :aria-label="`Detalle de ${character.name}`">
+        <Transition name="modal" @after-leave="onAfterLeave">
+            <div v-if="character && displayed" ref="dialog" tabindex="-1" class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" :aria-label="`Detalle de ${displayed.name}`">
                 <div class="absolute inset-0 bg-night-950/85 backdrop-blur-md" @click="close" />
 
                 <div
@@ -72,44 +81,44 @@ useDismissableOverlay({ active: () => Boolean(props.character), onEscape: close,
                     <CloseButton class="absolute right-3 top-3 z-20" label="Cerrar detalle de la figura" @click="close" />
 
                     <div class="relative h-64 shrink-0 overflow-hidden md:h-auto">
-                        <CharacterPortrait :image="character.image" :name="character.name" :owned="character.owned" />
+                        <CharacterPortrait :image="displayed.image" :name="displayed.name" :owned="displayed.owned" />
 
                         <div class="absolute inset-0 bg-gradient-to-t from-night-900 via-transparent to-transparent md:bg-gradient-to-r" />
                         <RarityBadge
                             class="absolute bottom-4 left-4"
                             size="lg"
-                            :rarity="character.rarity"
-                            :label="`${meta.label} · ${character.rarity}★`"
+                            :rarity="displayed.rarity"
+                            :label="`${meta.label} · ${displayed.rarity}★`"
                         />
                     </div>
 
                     <div class="flex flex-1 flex-col overflow-y-auto p-5 sm:p-7">
                         <div class="flex items-center gap-2">
-                            <RarityStars :rarity="character.rarity" size="lg" />
-                            <span class="text-[10px] uppercase tracking-[0.22em] text-bone-400">{{ character.category }}</span>
+                            <RarityStars :rarity="displayed.rarity" size="lg" />
+                            <span class="text-[10px] uppercase tracking-[0.22em] text-bone-400">{{ displayed.category }}</span>
                         </div>
 
                         <h2 class="mt-2 font-display text-2xl font-semibold leading-tight text-bone-50 sm:text-3xl">
-                            {{ character.name }}
+                            {{ displayed.name }}
                         </h2>
-                        <p class="mt-1 text-sm text-gold-300/90">{{ character.role }}</p>
+                        <p class="mt-1 text-sm text-gold-300/90">{{ displayed.role }}</p>
 
                         <div class="mt-4 flex flex-wrap gap-2">
-                            <span class="chip">{{ character.era }}</span>
-                            <span class="chip">{{ character.quantity }} {{ character.quantity === 1 ? 'copia' : 'copias' }}</span>
-                            <span v-if="!character.owned" class="chip border-rare-1/30 text-rare-1">No descubierto</span>
+                            <span class="chip">{{ displayed.era }}</span>
+                            <span class="chip">{{ displayed.quantity }} {{ displayed.quantity === 1 ? 'copia' : 'copias' }}</span>
+                            <span v-if="!displayed.owned" class="chip border-rare-1/30 text-rare-1">No descubierto</span>
                         </div>
 
                         <div class="divider my-5" />
 
-                        <template v-if="character.owned">
+                        <template v-if="displayed.owned">
                             <p class="text-[13.5px] leading-relaxed text-bone-200/90">
-                                {{ character.extract || 'Sin resumen disponible.' }}
+                                {{ displayed.extract || 'Sin resumen disponible.' }}
                             </p>
 
                             <a
-                                v-if="character.wiki_url"
-                                :href="character.wiki_url"
+                                v-if="displayed.wiki_url"
+                                :href="displayed.wiki_url"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-gold-300 transition hover:text-gold-200"

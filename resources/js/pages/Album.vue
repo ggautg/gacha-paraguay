@@ -50,8 +50,15 @@ const filters = computed(() => {
     ];
 });
 
+function normalizeText(value) {
+    return String(value ?? '')
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .toLowerCase();
+}
+
 const visible = computed(() => {
-    const term = search.value.trim().toLowerCase();
+    const term = normalizeText(search.value.trim());
 
     return props.characters.filter((character) => {
         if (filter.value !== 'all' && String(character.rarity) !== filter.value) {
@@ -66,7 +73,8 @@ const visible = computed(() => {
             return true;
         }
 
-        return `${character.name} ${character.role} ${character.category} ${character.era}`.toLowerCase().includes(term);
+        const haystack = normalizeText(`${character.name} ${character.role} ${character.category} ${character.era}`);
+        return haystack.includes(term);
     });
 });
 

@@ -74,8 +74,22 @@ class GachaController extends Controller
      */
     public function pull(Request $request, GachaService $gacha): RedirectResponse
     {
+        $multi = (int) config('gachapon.multi_pull');
         $validated = $request->validate([
-            'count' => ['required', 'integer', Rule::in([1, (int) config('gachapon.multi_pull')])],
+            'count' => [
+                'required',
+                function (string $attribute, mixed $value, \Closure $fail) use ($multi): void {
+                    if (is_bool($value) || filter_var($value, FILTER_VALIDATE_INT) === false) {
+                        $fail('El count debe ser 1 o '.$multi.'.');
+                        return;
+                    }
+
+                    $count = (int) $value;
+                    if (! in_array($count, [1, $multi], true)) {
+                        $fail('El count debe ser 1 o '.$multi.'.');
+                    }
+                },
+            ],
         ]);
 
         $result = $gacha->pull($this->player($request), (int) $validated['count']);

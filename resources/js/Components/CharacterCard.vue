@@ -30,7 +30,7 @@ const meta = computed(() => rarityMeta(props.character.rarity));
             borderColor: character.owned ? meta.border : 'var(--border-soft)',
             boxShadow: character.owned ? `inset 0 1px 0 var(--border-soft), 0 20px 50px -38px ${meta.color}` : 'none',
         }"
-        :aria-label="character.owned ? `Ver figura: ${character.name}` : `Ver figura sin descubrir`"
+        :aria-label="character.owned ? `Ver figura: ${character.name}` : `Ver figura sin descubrir: ${character.name}`"
         @click="$emit('select', character)"
     >
         <div class="relative aspect-[3/4] overflow-hidden">

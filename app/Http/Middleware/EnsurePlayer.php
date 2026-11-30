@@ -43,7 +43,17 @@ class EnsurePlayer
                 'coins' => (int) config('gachapon.economy.starting_coins'),
             ]);
 
-            Cookie::queue('gacha_player', $token, 60 * 24 * 365 * 2);
+            Cookie::queue(
+                'gacha_player',
+                $token,
+                60 * 24 * 365 * 2,
+                '/',
+                null,
+                $request->isSecure(),
+                true,
+                false,
+                'lax',
+            );
         }
 
         $request->attributes->set('player', $player);

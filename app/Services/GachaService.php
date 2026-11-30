@@ -62,6 +62,15 @@ class GachaService
                 ]);
             }
 
+            $pityLimit = (int) config('gachapon.pity');
+            $legendaryPool = $pools->get(3);
+            $guaranteeDue = $player->pity + 1 >= $pityLimit;
+            if ($guaranteeDue && (! $legendaryPool || $legendaryPool->isEmpty())) {
+                throw ValidationException::withMessages([
+                    'coins' => 'El catálogo no tiene personajes legendarios para la garantía. Ejecutá `php artisan gacha:import`.',
+                ]);
+            }
+
             $coins = $player->coins - $price;
             $usedIds = [];
             $results = [];
@@ -70,7 +79,7 @@ class GachaService
 
             for ($i = 0; $i < $count; $i++) {
                 $rolledRarity = $this->rollRarity($player);
-                $character = $this->pickCharacter($pools, $rolledRarity, $usedIds);
+                $character = $this->pickCharacter($pools, $rolledRarity, $usedIds, $pityLimit);
 
                 // Evita que la misma tirada múltiple repita personajes.
                 $usedIds[] = $character->id;
@@ -164,15 +173,23 @@ class GachaService
      *
      * Si el pozo de esa rareza está vacío se cae a todo el catálogo para no abortar
      * la tirada; si no queda nadie sin usar, se vuelve a permitir el pozo completo.
+     * La excepción es la garantía legendaria: si el sorteo exige 3★, el pozo no
+     * puede degradarse a otra rareza porque rompería la promesa del pity.
      *
      * @param  Collection<int, Collection<int, Character>>  $pools
      * @param  array<int, int>  $usedIds
      */
-    private function pickCharacter(Collection $pools, int $rarity, array $usedIds): Character
+    private function pickCharacter(Collection $pools, int $rarity, array $usedIds, int $pityLimit): Character
     {
         $pool = $pools->get($rarity);
 
         if (! $pool || $pool->isEmpty()) {
+            if ($rarity === 3) {
+                throw ValidationException::withMessages([
+                    'coins' => 'El catálogo no tiene personajes legendarios para la garantía. Ejecutá `php artisan gacha:import`.',
+                ]);
+            }
+
             $pool = $pools->flatten(1);
         }
 
@@ -180,6 +197,12 @@ class GachaService
         $available = $pool->reject(fn (Character $character) => in_array($character->id, $usedIds, true));
 
         if ($available->isEmpty()) {
+            if ($rarity === 3) {
+                throw ValidationException::withMessages([
+                    'coins' => 'No hay suficientes personajes legendarios distintos para completar la tirada.',
+                ]);
+            }
+
             $available = $pool;
         }
 

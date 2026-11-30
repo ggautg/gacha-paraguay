@@ -20,7 +20,7 @@ Documentación detallada: [registro de cambios](CHANGELOG.md) · [arquitectura](
   - Bonificación: **+1 SM** cada **8 horas**.
   - Duplicados devuelven un porcentaje de la tirada: **20 % / 60 % / 100 %** según rareza (común, épico, legendario).
 - **Probabilidades por tirada**: común **65 %**, épico **27 %**, legendario **8 %**.
-- **Garantía**: si pasan **12 tiradas** sin un legendario, la siguiente lo garantiza.
+- **Garantía**: si pasan **12 tiradas** sin un legendario, la 12ª lo garantiza.
 - **Colección**: muestra las 84 figuras; las no descubiertas aparecen como siluetas. Los duplicados aumentan la cantidad y se pueden filtrar por rareza.
 - **Tirar de vuelta**: el revelado incluye un botón para repetir la misma tirada (×1 o ×10) sin volver a la máquina; se deshabilita si no alcanza el saldo.
 
